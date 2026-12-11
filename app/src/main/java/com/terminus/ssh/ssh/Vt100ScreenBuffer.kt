@@ -43,7 +43,7 @@ class Vt100ScreenBuffer(
     private var curBold = false
     private var curInverse = false
 
-    private enum class ParseState { NORMAL, ESC, CSI, OSC }
+    private enum class ParseState { NORMAL, ESC, CSI, OSC, CHARSET }
     private var state = ParseState.NORMAL
     private val seqBuf = StringBuilder()
 
@@ -97,6 +97,7 @@ class Vt100ScreenBuffer(
                 ParseState.ESC -> handleEscChar(ch)
                 ParseState.CSI -> handleCsiChar(ch)
                 ParseState.OSC -> handleOscChar(ch)
+                ParseState.CHARSET -> state = ParseState.NORMAL
             }
         }
     }
@@ -164,8 +165,12 @@ class Vt100ScreenBuffer(
                 state = ParseState.NORMAL
             }
             '(', ')', '*', '+' -> {
-                // Charset designation: ignore next char simply by resetting on next
-                state = ParseState.NORMAL
+                // Charset designation: the next character selects the charset, consume it
+                state = ParseState.CHARSET
+            }
+            '#', '%' -> {
+                // DEC line attributes / charset selection: consume one following char
+                state = ParseState.CHARSET
             }
             else -> state = ParseState.NORMAL
         }

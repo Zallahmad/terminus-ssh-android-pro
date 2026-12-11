@@ -51,10 +51,12 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.terminus.ssh.ui.TerminusViewModel
@@ -195,10 +197,19 @@ fun TerminalScreen(
                         }
                     }
             ) {
-                val charWidthDp = settings.terminalFontSizeSp * 0.62f
+                val measurer = rememberTextMeasurer()
+                val density = LocalDensity.current
+                val measuredCharWidthDp = remember(settings.terminalFontSizeSp, density) {
+                    val probe = measurer.measure(
+                        text = "M",
+                        style = TextStyle(fontFamily = FontFamily.Monospace, fontSize = settings.terminalFontSizeSp.sp)
+                    )
+                    with(density) { probe.size.width.toDp().value }
+                }
+                val charWidthDp = if (measuredCharWidthDp > 0.5f) measuredCharWidthDp else settings.terminalFontSizeSp * 0.62f
                 val lineHeightDp = settings.terminalFontSizeSp * 1.38f
-                val calcCols = ((maxWidth.value - 20f) / charWidthDp).toInt().coerceIn(45, 160)
-                val calcRows = ((maxHeight.value - 20f) / lineHeightDp).toInt().coerceIn(16, 60)
+                val calcCols = ((maxWidth.value - 24f) / charWidthDp).toInt().coerceIn(24, 200)
+                val calcRows = ((maxHeight.value - 20f) / lineHeightDp).toInt().coerceIn(10, 80)
 
                 LaunchedEffect(activeTab.id, calcCols, calcRows) {
                     viewModel.resizeActiveTerminal(calcCols, calcRows)
