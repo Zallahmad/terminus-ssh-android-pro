@@ -326,7 +326,9 @@ fun TerminalScreen(
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
                 keyboardActions = KeyboardActions(
                     onSend = {
-                        viewModel.sendCommand(inputCommand + "\n", recordHistory = !rawMode)
+                        // Raw mode app/CLI mengharapkan CR (0x0D) seperti tombol Enter fisik.
+                        // Shell biasa tetap menerima CR karena line discipline (ICRNL) mengubahnya jadi LF.
+                        viewModel.sendCommand(inputCommand + "\r", recordHistory = !rawMode)
                         inputCommand = ""
                     }
                 ),
@@ -334,7 +336,7 @@ fun TerminalScreen(
             )
             IconButton(
                 onClick = {
-                    viewModel.sendCommand(inputCommand + "\n", recordHistory = !rawMode)
+                    viewModel.sendCommand(inputCommand + "\r", recordHistory = !rawMode)
                     inputCommand = ""
                 },
                 modifier = Modifier.size(32.dp)

@@ -566,7 +566,7 @@ class TerminusViewModel(application: Application) : AndroidViewModel(application
 
     fun executeSnippetOnActiveTab(snippet: SnippetItem): Boolean {
         val tabId = _activeTabId.value ?: return false
-        sshEngine.sendToShell(tabId, snippet.command + "\n")
+        sshEngine.sendToShell(tabId, snippet.command + "\r")
         return true
     }
 
