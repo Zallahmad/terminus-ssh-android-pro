@@ -120,7 +120,7 @@ class SshEngine(
         // TOFU Known Hosts SHA-256 fingerprint check
         val hostKey = session.hostKey
         if (hostKey != null) {
-            val digest = MessageDigest.getInstance("SHA-256").digest(hostKey.key)
+            val digest = MessageDigest.getInstance("SHA-256").digest(Base64.decode(hostKey.key, Base64.NO_WRAP))
             val fp = "SHA256:" + Base64.encodeToString(digest, Base64.NO_WRAP)
             val id = "${host.hostname}:${host.port}"
             val known = getKnownHosts()[id]

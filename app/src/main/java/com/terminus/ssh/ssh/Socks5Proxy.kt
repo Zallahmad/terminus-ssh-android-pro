@@ -39,7 +39,7 @@ class Socks5Proxy(
         serverSocket = null
     }
 
-    private fun handleClient(socket: Socket) {
+    private suspend fun handleClient(socket: Socket) {
         var channel: ChannelDirectTCPIP? = null
         try {
             socket.use { s ->
